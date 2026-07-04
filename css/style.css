@@ -1,0 +1,95 @@
+/* ============================================================
+   pixel caret — zoomed terminal spinner
+   Вся геометрия завязана на --px: размер одного «пикселя»
+   исходного холста 20×24 после увеличения. JS подбирает --px
+   под вьюпорт, всё остальное масштабируется само.
+   ============================================================ */
+
+:root {
+  --px: 10;                 /* px реального экрана на 1 пиксель холста */
+  --cols: 20;
+  --rows: 24;
+  --w: calc(var(--px) * var(--cols) * 1px);
+  --h: calc(var(--px) * var(--rows) * 1px);
+  --glyph: #f4f4f2;
+  --bg: #000000;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Сцена — 100% рабочей области, каретка по центру */
+.stage {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh; /* мобильные браузеры с плавающими панелями */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+
+.caret {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+canvas.layer {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* Бледный белёсый ореол — пиксельная подложка */
+.layer--bloom {
+  z-index: 2;
+  opacity: 0.55;
+  filter: blur(0.6px);
+}
+
+/* Основной глиф + деликатное свечение вокруг */
+.layer--glyph {
+  z-index: 3;
+  filter: drop-shadow(0 0 calc(var(--px) * 1px) rgba(255, 255, 255, 0.28))
+          drop-shadow(0 0 calc(var(--px) * 2.6px) rgba(255, 255, 255, 0.12));
+}
+
+/* Субпиксельная структура LCD: R|G|B полосы внутри каждого пикселя */
+.overlay { pointer-events: none; }
+
+.overlay--subpixels {
+  z-index: 5;
+  mix-blend-mode: multiply;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 120, 120, 0.9) 0                                calc(var(--px) / 3 * 1px),
+    rgba(120, 255, 120, 0.9) calc(var(--px) / 3 * 1px)        calc(var(--px) / 3 * 2px),
+    rgba(120, 120, 255, 0.9) calc(var(--px) / 3 * 2px)        calc(var(--px) * 1px)
+  );
+}
+
+/* Тёмная решётка между пикселями матрицы */
+.overlay--grid {
+  z-index: 6;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.5) 0 1px, transparent 1px calc(var(--px) * 1px)),
+    repeating-linear-gradient(0deg,  rgba(0, 0, 0, 0.5) 0 1px, transparent 1px calc(var(--px) * 1px));
+}
+
+/* Доступность: без анимации каретка просто стоит */
+@media (prefers-reduced-motion: reduce) {
+  .layer--bloom { opacity: 0.55 !important; }
+}

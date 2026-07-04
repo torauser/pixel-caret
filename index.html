@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Zoomed pixel caret — бесконечный терминальный спиннер с глитчем" />
+  <title>pixel caret</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="stage" aria-label="Вращающаяся терминальная каретка, зум в пиксели">
+    <div class="caret" id="caret">
+      <canvas class="layer layer--bloom" id="canvas-bloom" width="20" height="24"></canvas>
+      <canvas class="layer layer--glyph" id="canvas-glyph" width="20" height="24"></canvas>
+      <div class="layer overlay overlay--subpixels" aria-hidden="true"></div>
+      <div class="layer overlay overlay--grid" aria-hidden="true"></div>
+    </div>
+  </main>
+  <script src="js/caret.js"></script>
+</body>
+</html>
